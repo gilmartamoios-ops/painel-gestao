@@ -33,7 +33,7 @@
     .wrap {
       max-width: 940px;
       margin: 0 auto;
-      padding: 18px 16px 72px;
+      padding: 18px 14px 72px;
     }
 
     .top-return {
@@ -108,6 +108,7 @@
       cursor: pointer;
       text-decoration: none;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .btn:hover { background: var(--surface); border-color: #cbd5e1; }
@@ -143,7 +144,7 @@
       display: none;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 18px;
       background: var(--bg);
       margin-bottom: 18px;
     }
@@ -172,20 +173,38 @@
     }
 
     .dup-selector {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .dup-selector {
+        width: auto;
+        display: flex;
+        flex-wrap: nowrap;
+      }
     }
 
     .dup-btn {
-      padding: 9px 16px;
+      padding: 9px 10px;
       border-radius: 8px;
       border: 1.5px solid var(--border);
       background: var(--surface);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
       transition: all 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 640px) {
+      .dup-btn {
+        padding: 9px 16px;
+        font-size: 14px;
+      }
     }
 
     .dup-btn.active {
@@ -291,11 +310,19 @@
       border-top: 1px dashed var(--border);
     }
 
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      line-height: 1.3;
+    }
 
     input, select {
       width: 100%;
-      padding: 9px 11px;
+      height: 40px;
+      padding: 8px 11px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 14px;
@@ -328,6 +355,20 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
+    }
+
+    .master-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .master-form {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
     .form-grid {
@@ -417,7 +458,6 @@
       </button>
     </nav>
 
-    <!-- 1. MEU NEGÓCIO: COMPARATIVO PREVISTO X REALIZADO -->
     <section id="panel-meu-negocio" class="panel active">
       <div class="panel-header">
         <h2 class="panel-title">1. MEU NEGÓCIO</h2>
@@ -440,7 +480,6 @@
       </div>
     </section>
 
-    <!-- 3. CONVITE DIGITAL -->
     <section id="panel-convite" class="panel">
       <h2 class="panel-title" style="margin-bottom:14px;">3. CONVITE DIGITAL</h2>
       <video id="videoConvite" controls playsinline preload="metadata">
@@ -462,7 +501,6 @@
       <p id="msgConvite" style="font-size:13px; color:var(--muted); margin-top:10px;"></p>
     </section>
 
-    <!-- CONTROLE DE GESTORES (DISPONÍVEL APÓS LIBERAR O GESTOR MASTER) -->
     <section id="panel-cartao" class="panel">
       <h2 class="panel-title" style="margin-bottom:14px;">CONTROLE DE GESTORES</h2>
       <div class="form-grid">
@@ -474,34 +512,31 @@
       <div id="cartaoResultado" class="card-preview"></div>
     </section>
 
-    <!-- TELA GESTOR MASTER (CADASTRO / APROVAÇÃO / EXCLUSÃO NA TABELA gestores_gcom) -->
     <section id="panel-master" class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
         <h2 class="panel-title">Gestor Master</h2>
         <button type="button" class="btn" onclick="sairMaster()">Bloquear e Sair</button>
       </div>
 
-      <p id="masterStatus" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></p>
-
-      <form onsubmit="adicionarGestor(event)" class="form-grid">
+      <form onsubmit="adicionarGestor(event)" class="master-form">
         <div>
-          <label for="novoNome">Assinatura / Nome do Gestor (coluna nome)</label>
+          <label for="novoNome">Assinatura / Nome do Gestor</label>
           <input type="text" id="novoNome" required placeholder="Nome do gestor" />
         </div>
         <div>
-          <label for="novoSlug">Código ?gestor= (coluna slug)</label>
+          <label for="novoSlug">Código ?gestor=</label>
           <input type="text" id="novoSlug" required placeholder="codigo-gestor" />
         </div>
         <div>
-          <label for="novoWhats">WhatsApp DDI+DDD+Nº (coluna whatsapp)</label>
+          <label for="novoWhats">WhatsApp DDI+DDD+Nº</label>
           <input type="text" id="novoWhats" required placeholder="5522999999999" />
         </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button type="submit" class="btn btn-primary" style="width:100%;">Cadastrar e Aprovar</button>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%; height:40px;">Cadastrar e Aprovar</button>
         </div>
       </form>
 
-      <h3 class="sub-title">Lista de Gestores (gestores_gcom)</h3>
+      <h3 class="sub-title">Lista de Gestores</h3>
       <div id="listaGestoresMaster"></div>
     </section>
   </div>
@@ -780,9 +815,7 @@
     }
 
     async function carregarGestores() {
-      const statusEl = document.getElementById("masterStatus");
       if (!supabaseConfigurado()) {
-        if (statusEl) statusEl.textContent = "Preencha SUPABASE_URL e SUPABASE_ANON_KEY no código para gravar na tabela gestores_gcom.";
         gestoresCache = [];
         atualizarSelectCartao();
         renderMasterLista();
@@ -790,9 +823,7 @@
       }
       try {
         gestoresCache = await sbRequest(`${TABELA_GESTORES}?order=created_at.desc`);
-        if (statusEl) statusEl.textContent = "Conectado à tabela gestores_gcom.";
       } catch (err) {
-        if (statusEl) statusEl.textContent = `Erro ao acessar gestores_gcom: ${err.message}`;
         gestoresCache = [];
       }
       atualizarSelectCartao();
@@ -881,7 +912,7 @@
     async function adicionarGestor(e) {
       e.preventDefault();
       if (!supabaseConfigurado()) {
-        alert("Preencha SUPABASE_URL e SUPABASE_ANON_KEY no código antes de cadastrar.");
+        alert("Configure SUPABASE_URL e SUPABASE_ANON_KEY no código antes de cadastrar.");
         return;
       }
       const nome = document.getElementById("novoNome").value.trim();
@@ -899,9 +930,9 @@
         });
         e.target.reset();
         await carregarGestores();
-        alert("Gestor cadastrado e aprovado na tabela gestores_gcom.");
+        alert("Gestor cadastrado e aprovado.");
       } catch (err) {
-        alert(`Erro ao salvar no Supabase: ${err.message}`);
+        alert(`Erro ao salvar: ${err.message}`);
       }
     }
 
@@ -918,7 +949,7 @@
     }
 
     async function deletarGestor(id) {
-      if (!confirm("Deletar este gestor da tabela gestores_gcom?")) return;
+      if (!confirm("Deletar este gestor?")) return;
       try {
         await sbRequest(`${TABELA_GESTORES}?id=eq.${encodeURIComponent(id)}`, {
           method: "DELETE"
