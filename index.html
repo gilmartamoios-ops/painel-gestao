@@ -367,7 +367,7 @@
 
     @media (min-width: 768px) {
       .master-form {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
 
@@ -397,6 +397,12 @@
       border-radius: 8px;
       background: var(--surface);
       margin-bottom: 8px;
+    }
+
+    .gestor-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .badge {
@@ -520,12 +526,16 @@
 
       <form onsubmit="adicionarGestor(event)" class="master-form">
         <div>
-          <label for="novoNome">Assinatura / Nome do Gestor</label>
+          <label for="novoNome">Assinatura / Nome</label>
           <input type="text" id="novoNome" required placeholder="Nome do gestor" />
         </div>
         <div>
-          <label for="novoSlug">Código ?gestor=</label>
-          <input type="text" id="novoSlug" required placeholder="codigo-gestor" />
+          <label for="novaData">Data de Entrada</label>
+          <input type="date" id="novaData" />
+        </div>
+        <div>
+          <label for="novoEstadoMunicipio">Estado-Município</label>
+          <input type="text" id="novoEstadoMunicipio" required placeholder="Ex: RJ - Campos" />
         </div>
         <div>
           <label for="novoWhats">WhatsApp DDI+DDD+Nº</label>
@@ -542,8 +552,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
+    const SUPABASE_URL = "https://nxijyqfwzqblsjdshpcl.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_RYaUldg-dH76kpnvtwaRlg_zqiMKjkG";
     const TABELA_GESTORES = "gestores_gcom";
 
     const LANDING_URL = "https://seu-negocio-gcr.vercel.app";
@@ -583,6 +593,22 @@
 
     function formatBRL(v) {
       return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatDataBR(isoDate) {
+      if (!isoDate) return "";
+      const partes = String(isoDate).split("-");
+      if (partes.length !== 3) return isoDate;
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function criarSlug(texto) {
+      return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "gestor";
     }
 
     function carregarRealizado() {
@@ -792,7 +818,7 @@
     }
 
     function supabaseConfigurado() {
-      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("COLE_SUA_PUBLISHABLE_KEY_AQUI"));
     }
 
     async function sbRequest(path, options = {}) {
@@ -831,7 +857,8 @@
     }
 
     function montarLinkGestor(g) {
-      return `${LANDING_URL}?gestor=${encodeURIComponent(g.slug)}&whats=${encodeURIComponent(g.whatsapp)}`;
+      const codigo = g.slug || criarSlug(g.estado_municipio || g.nome);
+      return `${LANDING_URL}?gestor=${encodeURIComponent(codigo)}&whats=${encodeURIComponent(g.whatsapp)}`;
     }
 
     function atualizarSelectCartao() {
@@ -855,9 +882,12 @@
       if (!g) return;
 
       const linkDestino = montarLinkGestor(g);
+      const detalhes = [g.estado_municipio, formatDataBR(g.data_entrada)].filter(Boolean).join(" • ");
+
       box.innerHTML = `
         <div style="font-size:12px; font-weight:700; color:var(--muted);">ASSINATURA DO GESTOR</div>
-        <div style="font-size:20px; font-weight:800; margin:4px 0 12px;">${g.nome}</div>
+        <div style="font-size:20px; font-weight:800; margin:4px 0 4px;">${g.nome}</div>
+        ${detalhes ? `<div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${detalhes}</div>` : `<div style="margin-bottom:12px;"></div>`}
         <div class="action-row">
           <a class="btn btn-primary" href="${linkDestino}" target="_blank" rel="noopener noreferrer">Abrir Página</a>
           <button type="button" class="btn" onclick="compartilharCartao('${g.nome.replace(/'/g, "\\'")}', '${linkDestino.replace(/'/g, "\\'")}')">Compartilhar</button>
@@ -912,21 +942,31 @@
     async function adicionarGestor(e) {
       e.preventDefault();
       if (!supabaseConfigurado()) {
-        alert("Configure SUPABASE_URL e SUPABASE_ANON_KEY no código antes de cadastrar.");
+        alert("Cole a sua Publishable key em SUPABASE_ANON_KEY antes de cadastrar.");
         return;
       }
       const nome = document.getElementById("novoNome").value.trim();
-      const slug = document.getElementById("novoSlug").value.trim().toLowerCase().replace(/\s+/g, "-");
+      const dataEntrada = document.getElementById("novaData").value || null;
+      const estadoMunicipio = document.getElementById("novoEstadoMunicipio").value.trim();
       const whatsapp = document.getElementById("novoWhats").value.replace(/\D/g, "");
-      if (!nome || !slug || whatsapp.length < 10) {
-        alert("Preencha nome, slug e WhatsApp com DDI + DDD + número.");
+      const slug = criarSlug(estadoMunicipio || nome);
+
+      if (!nome || !estadoMunicipio || whatsapp.length < 10) {
+        alert("Preencha nome, Estado-Município e WhatsApp com DDI + DDD + número.");
         return;
       }
 
       try {
         await sbRequest(TABELA_GESTORES, {
           method: "POST",
-          body: JSON.stringify([{ nome, slug, whatsapp, aprovado: true }])
+          body: JSON.stringify([{
+            nome,
+            slug,
+            whatsapp,
+            data_entrada: dataEntrada,
+            estado_municipio: estadoMunicipio,
+            aprovado: true
+          }])
         });
         e.target.reset();
         await carregarGestores();
@@ -966,24 +1006,33 @@
         el.innerHTML = `<p style="color:var(--muted);">Nenhum gestor cadastrado.</p>`;
         return;
       }
-      el.innerHTML = gestoresCache.map(g => `
-        <div class="gestor-item">
-          <div>
-            <strong>${g.nome}</strong>
-            <span class="badge ${g.aprovado ? "badge-ok" : "badge-wait"}">
-              ${g.aprovado ? "Aprovado" : "Pendente"}
-            </span>
+      el.innerHTML = gestoresCache.map(g => {
+        const info = [
+          g.estado_municipio,
+          g.data_entrada ? `Entrada: ${formatDataBR(g.data_entrada)}` : "",
+          g.whatsapp
+        ].filter(Boolean).join(" • ");
+
+        return `
+          <div class="gestor-item">
+            <div>
+              <strong>${g.nome}</strong>
+              <span class="badge ${g.aprovado ? "badge-ok" : "badge-wait"}">
+                ${g.aprovado ? "Aprovado" : "Pendente"}
+              </span>
+              <div class="gestor-meta">${info}</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-ok" onclick="alternarAprovacao('${g.id}', ${Boolean(g.aprovado)})">
+                ${g.aprovado ? "Revogar" : "Aprovar"}
+              </button>
+              <button type="button" class="btn btn-danger" onclick="deletarGestor('${g.id}')">
+                Deletar
+              </button>
+            </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-ok" onclick="alternarAprovacao('${g.id}', ${Boolean(g.aprovado)})">
-              ${g.aprovado ? "Revogar" : "Aprovar"}
-            </button>
-            <button type="button" class="btn btn-danger" onclick="deletarGestor('${g.id}')">
-              Deletar
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     realizadoCache = carregarRealizado();
