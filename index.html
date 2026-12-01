@@ -8,12 +8,14 @@
     :root {
       --bg: #ffffff;
       --surface: #f8fafc;
+      --surface-2: #f1f5f9;
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #475569;
       --primary: #0f172a;
-      --accent: #16a34a;
-      --bar: #0284c7;
+      --prev-bar: #0284c7;
+      --real-bar: #16a34a;
+      --over-bar: #0d9488;
       --danger: #dc2626;
       --radius: 12px;
     }
@@ -29,12 +31,11 @@
     }
 
     .wrap {
-      max-width: 920px;
+      max-width: 940px;
       margin: 0 auto;
       padding: 18px 16px 72px;
     }
 
-    /* Barra superior quando visualizando módulo/externo */
     .top-return {
       display: none;
       justify-content: space-between;
@@ -49,7 +50,6 @@
 
     .top-return.show { display: flex; }
 
-    /* Capa / Banner sem corte */
     .hero {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -106,7 +106,6 @@
     .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
     .btn-ok { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
 
-    /* Menu sem exibir URLs */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -130,7 +129,6 @@
     .menu-num { font-size: 11px; font-weight: 700; opacity: 0.7; display: block; }
     .menu-name { font-size: 14px; font-weight: 800; margin-top: 3px; display: block; }
 
-    /* Painéis */
     .panel {
       display: none;
       border: 1px solid var(--border);
@@ -142,24 +140,31 @@
 
     .panel.active { display: block; }
 
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
     .panel-title {
       font-size: 20px;
       font-weight: 800;
-      margin-bottom: 14px;
+      margin: 0;
     }
 
     .sub-title {
       font-size: 16px;
       font-weight: 800;
-      margin: 22px 0 10px;
+      margin: 20px 0 10px;
     }
 
-    /* Seletor de duplicação (1, 2 e 3) */
     .dup-selector {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
     }
 
     .dup-btn {
@@ -170,6 +175,7 @@
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     .dup-btn.active {
@@ -178,51 +184,117 @@
       border-color: var(--primary);
     }
 
-    /* Gráfico vertical: 5 etapas no eixo vertical, uma barra de valor por etapa */
-    .v-chart {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: 10px;
-      padding: 16px;
-    }
-
-    .v-row {
-      display: grid;
-      grid-template-columns: 95px 1fr 110px;
-      align-items: center;
+    .comp-list {
+      display: flex;
+      flex-direction: column;
       gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 14px;
     }
 
-    .v-row:last-child { border-bottom: none; }
+    .comp-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+      background: var(--surface);
+    }
 
-    .v-stage { font-weight: 700; }
+    .comp-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
 
-    .v-track {
+    .comp-stage {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .comp-figures {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fig-prev { color: var(--prev-bar); font-weight: 700; }
+    .fig-real { color: var(--real-bar); font-weight: 800; }
+    .fig-pct {
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .comp-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .bar-line {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .bar-track {
       width: 100%;
-      height: 22px;
+      height: 12px;
       background: #e2e8f0;
-      border-radius: 6px;
+      border-radius: 999px;
       overflow: hidden;
     }
 
-    .v-fill {
+    .bar-fill-prev {
       height: 100%;
-      background: var(--bar);
-      border-radius: 6px;
+      background: var(--prev-bar);
+      border-radius: 999px;
       transition: width 0.25s ease;
     }
 
-    .v-val {
-      font-weight: 800;
-      text-align: right;
+    .bar-fill-real {
+      height: 100%;
+      background: var(--real-bar);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill-over {
+      background: var(--over-bar);
+    }
+
+    .comp-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
       font-variant-numeric: tabular-nums;
     }
 
     .rodape-nota {
-      margin-top: 14px;
+      margin-top: 16px;
       padding: 11px 14px;
       border-radius: 8px;
       background: #fef2f2;
@@ -233,43 +305,6 @@
       text-align: center;
     }
 
-    /* Tabela vertical de 5 etapas (Realizado) */
-    .real-table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-
-    th {
-      background: var(--surface);
-      font-weight: 800;
-    }
-
-    tr:last-child td { border-bottom: none; }
-
-    td input {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 14px;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    /* Convite Digital */
     video {
       width: 100%;
       max-height: 440px;
@@ -284,7 +319,6 @@
       gap: 10px;
     }
 
-    /* Cartão e Master */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -292,21 +326,10 @@
       margin-bottom: 14px;
     }
 
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      background: var(--bg);
-      color: var(--text);
-    }
-
     .card-preview {
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
+      padding: 20px;
       background: var(--surface);
       margin-top: 12px;
     }
@@ -320,7 +343,7 @@
       padding: 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: var(--bg);
+      background: var(--surface);
       margin-bottom: 8px;
     }
 
@@ -354,7 +377,6 @@
       </div>
     </header>
 
-    <!-- Menu sem URLs visíveis -->
     <nav class="menu-grid" aria-label="Módulos do painel">
       <button type="button" class="menu-btn active" data-panel="meu-negocio" onclick="openPanel('meu-negocio')">
         <span class="menu-num">01</span>
@@ -382,44 +404,32 @@
       </button>
     </nav>
 
-    <!-- 1. MEU NEGÓCIO: PREVISÃO + REALIZADO -->
+    <!-- 1. MEU NEGÓCIO: COMPARATIVO PREVISTO X REALIZADO -->
     <section id="panel-meu-negocio" class="panel active">
-      <h2 class="panel-title">1. MEU NEGÓCIO — Previsão</h2>
-
-      <div class="dup-selector" role="group" aria-label="Escolha a duplicação">
-        <button type="button" class="dup-btn active" data-dup="1" onclick="selecionarDup(1)">Duplicação 1</button>
-        <button type="button" class="dup-btn" data-dup="2" onclick="selecionarDup(2)">Duplicação 2</button>
-        <button type="button" class="dup-btn" data-dup="3" onclick="selecionarDup(3)">Duplicação 3</button>
+      <div class="panel-header">
+        <h2 class="panel-title">1. MEU NEGÓCIO</h2>
+        <div class="dup-selector" role="group" aria-label="Escolha a duplicação">
+          <button type="button" class="dup-btn active" data-dup="2" onclick="selecionarDup(2)">2 Gestores</button>
+          <button type="button" class="dup-btn" data-dup="3" onclick="selecionarDup(3)">3 Gestores</button>
+          <button type="button" class="dup-btn" data-dup="4" onclick="selecionarDup(4)">4 Gestores</button>
+        </div>
       </div>
 
-      <div id="graficoPrevisao" class="v-chart"></div>
+      <div id="comparativoEtapas" class="comp-list"></div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="salvarRealizado()">Salvar Realizado</button>
+        <span id="msgRealizado" style="font-size:13px; color:var(--muted);"></span>
+      </div>
 
       <div class="rodape-nota">
         uma etapa corresponde a duplicação mensal concluída de toda a comunidade
-      </div>
-
-      <h3 class="sub-title">Realizado (Escritório Virtual)</h3>
-      <div class="real-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Etapa</th>
-              <th>Qtd. gestores cadastrados</th>
-              <th>Valor total faturado (R$)</th>
-            </tr>
-          </thead>
-          <tbody id="tabelaRealizadoBody"></tbody>
-        </table>
-      </div>
-      <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" onclick="salvarRealizado()">Salvar Realizado</button>
-        <span id="msgRealizado" style="font-size:13px; color:var(--muted);"></span>
       </div>
     </section>
 
     <!-- 3. CONVITE DIGITAL -->
     <section id="panel-convite" class="panel">
-      <h2 class="panel-title">3. CONVITE DIGITAL</h2>
+      <h2 class="panel-title" style="margin-bottom:14px;">3. CONVITE DIGITAL</h2>
       <video id="videoConvite" controls playsinline preload="metadata">
         <source src="./convite-digital.mp4" type="video/mp4" />
         Seu navegador não suporta reprodução de vídeo.
@@ -439,22 +449,22 @@
       <p id="msgConvite" style="font-size:13px; color:var(--muted); margin-top:10px;"></p>
     </section>
 
-    <!-- CARTÃO DIGITAL -->
+    <!-- CARTÃO DIGITAL (ASSINATURA DO GESTOR APROVADO -> LANDING PAGE -> QUIZ -> WHATSAPP) -->
     <section id="panel-cartao" class="panel">
-      <h2 class="panel-title">Cartão Digital do Gestor</h2>
+      <h2 class="panel-title" style="margin-bottom:14px;">Cartão Digital do Gestor</h2>
       <div class="form-grid">
         <div>
-          <label for="selectGestor">Gestor Aprovado</label>
+          <label for="selectGestor">Gestor Autorizado</label>
           <select id="selectGestor" onchange="renderCartao()"></select>
         </div>
       </div>
       <div id="cartaoResultado" class="card-preview"></div>
     </section>
 
-    <!-- TELA GESTOR MASTER -->
+    <!-- TELA GESTOR MASTER (APROVAR / REVOGAR / DELETAR) -->
     <section id="panel-master" class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <h2 class="panel-title" style="margin:0;">Tela Gestor Master</h2>
+        <h2 class="panel-title">Gestor Master — Controle de Gestores</h2>
         <button type="button" class="btn" onclick="voltarPainel()">Voltar ao Painel de Gestão</button>
       </div>
 
@@ -478,6 +488,7 @@
         </div>
       </form>
 
+      <h3 class="sub-title">Lista de Gestores</h3>
       <div id="listaGestoresMaster"></div>
     </section>
   </div>
@@ -489,25 +500,24 @@
 
     const LANDING_URL = "https://seu-negocio-gcr.vercel.app";
     const CHAVE_MASTER = "GCOM2026";
-    const REALIZADO_KEY = "gcom_realizado_v1";
+    const REALIZADO_KEY = "gcom_realizado_v2";
 
-    // Opções 1, 2 e 3 correspondem às 3 colunas da planilha (2, 3 e 4 gestores)
     const PREVISAO_POR_DUP = {
-      1: [
+      2: [
         { etapa: "1a. Etapa", valor: 400 },
         { etapa: "2a. Etapa", valor: 1100 },
         { etapa: "3a. Etapa", valor: 2300 },
         { etapa: "4a. Etapa", valor: 7000 },
         { etapa: "5a. Etapa", valor: 13000 }
       ],
-      2: [
+      3: [
         { etapa: "1a. Etapa", valor: 600 },
         { etapa: "2a. Etapa", valor: 2000 },
         { etapa: "3a. Etapa", valor: 7000 },
         { etapa: "4a. Etapa", valor: 18000 },
         { etapa: "5a. Etapa", valor: 30000 }
       ],
-      3: [
+      4: [
         { etapa: "1a. Etapa", valor: 800 },
         { etapa: "2a. Etapa", valor: 2500 },
         { etapa: "3a. Etapa", valor: 12500 },
@@ -517,36 +527,12 @@
     };
 
     const ETAPAS_NOMES = ["1a. Etapa", "2a. Etapa", "3a. Etapa", "4a. Etapa", "5a. Etapa"];
-    let dupAtual = 1;
+    let dupAtual = 2;
+    let realizadoCache = [];
     let gestoresCache = [];
 
     function formatBRL(v) {
       return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function selecionarDup(n) {
-      dupAtual = n;
-      document.querySelectorAll(".dup-btn").forEach(b => {
-        b.classList.toggle("active", Number(b.dataset.dup) === n);
-      });
-      renderPrevisao();
-    }
-
-    function renderPrevisao() {
-      const lista = PREVISAO_POR_DUP[dupAtual] || PREVISAO_POR_DUP[1];
-      const maxVal = Math.max(...lista.map(i => i.valor), 1);
-      const container = document.getElementById("graficoPrevisao");
-
-      container.innerHTML = lista.map(item => {
-        const pct = Math.max(3, (item.valor / maxVal) * 100);
-        return `
-          <div class="v-row">
-            <span class="v-stage">${item.etapa}</span>
-            <div class="v-track"><div class="v-fill" style="width:${pct}%;"></div></div>
-            <span class="v-val">${formatBRL(item.valor)}</span>
-          </div>
-        `;
-      }).join("");
     }
 
     function carregarRealizado() {
@@ -557,29 +543,125 @@
       return ETAPAS_NOMES.map(etapa => ({ etapa, qtd: "", valor: "" }));
     }
 
-    function renderTabelaRealizado() {
-      const dados = carregarRealizado();
-      const tbody = document.getElementById("tabelaRealizadoBody");
-      tbody.innerHTML = dados.map((row, idx) => `
-        <tr>
-          <td><strong>${row.etapa}</strong></td>
-          <td><input type="number" min="0" step="1" id="qtd-${idx}" value="${row.qtd}" placeholder="0" /></td>
-          <td><input type="number" min="0" step="0.01" id="val-${idx}" value="${row.valor}" placeholder="0,00" /></td>
-        </tr>
-      `).join("");
+    function capturarInputsRealizado() {
+      return ETAPAS_NOMES.map((etapa, idx) => {
+        const qtdEl = document.getElementById(`qtd-${idx}`);
+        const valEl = document.getElementById(`val-${idx}`);
+        return {
+          etapa,
+          qtd: qtdEl ? qtdEl.value : (realizadoCache[idx]?.qtd ?? ""),
+          valor: valEl ? valEl.value : (realizadoCache[idx]?.valor ?? "")
+        };
+      });
+    }
+
+    function selecionarDup(n) {
+      realizadoCache = capturarInputsRealizado();
+      dupAtual = n;
+      document.querySelectorAll(".dup-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.dup) === n);
+      });
+      renderComparativo();
+    }
+
+    function renderComparativo() {
+      const previstos = PREVISAO_POR_DUP[dupAtual] || PREVISAO_POR_DUP[2];
+      const maxEscala = Math.max(
+        ...previstos.map(p => p.valor),
+        ...realizadoCache.map(r => Number(r.valor) || 0),
+        1
+      );
+
+      const container = document.getElementById("comparativoEtapas");
+      container.innerHTML = previstos.map((prevItem, idx) => {
+        const realItem = realizadoCache[idx] || { qtd: "", valor: "" };
+        const realNum = Number(realItem.valor) || 0;
+        const pct = prevItem.valor > 0 ? Math.round((realNum / prevItem.valor) * 100) : 0;
+
+        const prevWidth = Math.max(3, (prevItem.valor / maxEscala) * 100);
+        const realWidth = realNum > 0 ? Math.max(3, Math.min(100, (realNum / maxEscala) * 100)) : 0;
+        const atingiuMeta = realNum >= prevItem.valor && realNum > 0;
+
+        return `
+          <div class="comp-card">
+            <div class="comp-top">
+              <span class="comp-stage">${prevItem.etapa}</span>
+              <div class="comp-figures">
+                <span class="fig-prev">Previsto: ${formatBRL(prevItem.valor)}</span>
+                <span class="fig-real">Realizado: ${formatBRL(realNum)}</span>
+                <span class="fig-pct">${pct}% da etapa</span>
+              </div>
+            </div>
+
+            <div class="comp-bars">
+              <div class="bar-line">
+                <span>Previsto</span>
+                <div class="bar-track">
+                  <div class="bar-fill-prev" style="width:${prevWidth}%;"></div>
+                </div>
+              </div>
+              <div class="bar-line">
+                <span>Realizado</span>
+                <div class="bar-track">
+                  <div class="bar-fill-real ${atingiuMeta ? "bar-fill-over" : ""}" style="width:${realWidth}%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="comp-inputs">
+              <div>
+                <label for="qtd-${idx}">Gestores cadastrados na etapa</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  id="qtd-${idx}"
+                  value="${realItem.qtd}"
+                  placeholder="0"
+                  oninput="atualizarComparativoAoDigitar()"
+                />
+              </div>
+              <div>
+                <label for="val-${idx}">Valor total faturado (R$)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  id="val-${idx}"
+                  value="${realItem.valor}"
+                  placeholder="0,00"
+                  oninput="atualizarComparativoAoDigitar()"
+                />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function atualizarComparativoAoDigitar() {
+      const activeId = document.activeElement?.id;
+      const selStart = document.activeElement?.selectionStart;
+      realizadoCache = capturarInputsRealizado();
+      renderComparativo();
+      if (activeId) {
+        const el = document.getElementById(activeId);
+        if (el) {
+          el.focus();
+          if (typeof selStart === "number" && el.type === "text") {
+            el.setSelectionRange(selStart, selStart);
+          }
+        }
+      }
     }
 
     function salvarRealizado() {
-      const dados = ETAPAS_NOMES.map((etapa, idx) => ({
-        etapa,
-        qtd: document.getElementById(`qtd-${idx}`).value,
-        valor: document.getElementById(`val-${idx}`).value
-      }));
-      localStorage.setItem(REALIZADO_KEY, JSON.stringify(dados));
-      document.getElementById("msgRealizado").textContent = "Dados do realizado salvos.";
-      setTimeout(() => {
-        document.getElementById("msgRealizado").textContent = "";
-      }, 2500);
+      realizadoCache = capturarInputsRealizado();
+      localStorage.setItem(REALIZADO_KEY, JSON.stringify(realizadoCache));
+      renderComparativo();
+      const msg = document.getElementById("msgRealizado");
+      msg.textContent = "Dados salvos.";
+      setTimeout(() => { msg.textContent = ""; }, 2500);
     }
 
     function urlConviteAbsoluta() {
@@ -630,7 +712,7 @@
 
       const topBar = document.getElementById("topReturn");
       if (name === "master") {
-        document.getElementById("topReturnLabel").textContent = "Tela Gestor Master";
+        document.getElementById("topReturnLabel").textContent = "Gestor Master";
         topBar.classList.add("show");
       } else if (name === "cartao") {
         document.getElementById("topReturnLabel").textContent = "Cartão Digital do Gestor";
@@ -640,7 +722,6 @@
       }
     }
 
-    // Supabase gestores_gcom
     function supabaseConfigurado() {
       return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
     }
@@ -684,14 +765,18 @@
       renderMasterLista();
     }
 
+    function montarLinkGestor(g) {
+      return `${LANDING_URL}?gestor=${encodeURIComponent(g.slug)}&whats=${encodeURIComponent(g.whatsapp)}`;
+    }
+
     function atualizarSelectCartao() {
       const aprovados = gestoresCache.filter(g => g.aprovado);
       const select = document.getElementById("selectGestor");
       const box = document.getElementById("cartaoResultado");
 
       if (!aprovados.length) {
-        select.innerHTML = `<option value="">Nenhum gestor aprovado</option>`;
-        box.innerHTML = `<p style="color:var(--muted);">Nenhum gestor aprovado disponível.</p>`;
+        select.innerHTML = `<option value="">Nenhum gestor autorizado</option>`;
+        box.innerHTML = `<p style="color:var(--muted);">Nenhum gestor autorizado disponível no momento.</p>`;
         return;
       }
       select.innerHTML = aprovados.map(g => `<option value="${g.id}">${g.nome}</option>`).join("");
@@ -704,15 +789,26 @@
       const box = document.getElementById("cartaoResultado");
       if (!g) return;
 
-      const linkDestino = `${LANDING_URL}?gestor=${encodeURIComponent(g.slug)}&whats=${encodeURIComponent(g.whatsapp)}`;
+      const linkDestino = montarLinkGestor(g);
       box.innerHTML = `
         <div style="font-size:12px; font-weight:700; color:var(--muted);">ASSINATURA DO GESTOR</div>
         <div style="font-size:20px; font-weight:800; margin:4px 0 12px;">${g.nome}</div>
         <div class="action-row">
-          <a class="btn btn-primary" href="${linkDestino}" target="_blank" rel="noopener noreferrer">Acessar Página</a>
+          <a class="btn btn-primary" href="${linkDestino}" target="_blank" rel="noopener noreferrer">Abrir Página</a>
+          <button type="button" class="btn" onclick="compartilharCartao('${g.nome.replace(/'/g, "\\'")}', '${linkDestino.replace(/'/g, "\\'")}')">Compartilhar</button>
           <button type="button" class="btn" onclick="copiarTexto('${linkDestino.replace(/'/g, "\\'")}')">Copiar</button>
         </div>
       `;
+    }
+
+    async function compartilharCartao(nome, url) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `Gestão de Comunidade — ${nome}`, url });
+          return;
+        } catch (e) {}
+      }
+      copiarTexto(url);
     }
 
     function copiarTexto(txt) {
@@ -795,7 +891,7 @@
               ${g.aprovado ? "Aprovado" : "Pendente"}
             </span>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-ok" onclick="alternarAprovacao('${g.id}', ${Boolean(g.aprovado)})">
               ${g.aprovado ? "Revogar" : "Aprovar"}
             </button>
@@ -807,8 +903,8 @@
       `).join("");
     }
 
-    renderPrevisao();
-    renderTabelaRealizado();
+    realizadoCache = carregarRealizado();
+    renderComparativo();
     carregarGestores();
   </script>
 </body>
