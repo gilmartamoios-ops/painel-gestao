@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão de Comunidade | Painel do Gestor</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f172a;
+      --g2: #0284c7;
+      --g3: #16a34a;
+      --g4: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 72px;
+    }
+
+    .hero {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      margin-bottom: 20px;
+    }
+
+    .hero-banner {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+      background: #e2e8f0;
+    }
+
+    .hero-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface); border-color: #cbd5e1; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-ok { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .menu-btn {
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .menu-btn:hover { border-color: var(--primary); background: var(--surface); }
+    .menu-btn.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .menu-btn.active .menu-desc { color: #cbd5e1; }
+
+    .menu-num { font-size: 11px; font-weight: 700; opacity: 0.7; display: block; }
+    .menu-name { font-size: 14px; font-weight: 700; margin-top: 2px; display: block; }
+    .menu-desc { font-size: 12px; color: var(--muted); margin-top: 3px; display: block; }
+
+    .panel {
+      display: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      background: var(--bg);
+      margin-bottom: 20px;
+    }
+
+    .panel.active { display: block; }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .panel-lead {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .prem-table-wrap {
+      overflow-x: auto;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child { text-align: left; font-weight: 600; }
+    thead th { background: #fef08a; color: #0f172a; font-weight: 800; text-align: center; }
+    thead th:first-child { text-align: left; background: var(--surface); }
+    tr:last-child td { border-bottom: none; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+    .etapa-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .etapa-label {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 95px 1fr 105px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-track {
+      width: 100%;
+      height: 18px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.3s ease;
+    }
+
+    .bar-val { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .rodape-nota {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      font-weight: 700;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    video {
+      width: 100%;
+      max-height: 440px;
+      border-radius: 10px;
+      background: #000;
+      margin-bottom: 12px;
+    }
+
+    .card-preview {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      background: var(--surface);
+      margin-top: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .link-box {
+      background: var(--bg);
+      border: 1px dashed #94a3b8;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      word-break: break-all;
+      margin: 10px 0 14px;
+    }
+
+    .gestor-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-wait { background: #fef9c3; color: #854d0e; }
+
+    .status-msg {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img src="./banner-gcom.jpg" alt="Gestão de Comunidade" class="hero-banner" />
+      <div class="hero-body">
+        <div>
+          <h1 class="hero-title">Gestão de Comunidade</h1>
+          <p class="hero-sub">Mobilização e Tecnologia • Painel Operacional do Gestor</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="openPanel('cartao')">Cartão Digital</button>
+          <button type="button" class="btn btn-primary" onclick="toggleMaster()">Gestor Master</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="menu-grid" aria-label="Módulos do painel">
+      <button type="button" class="menu-btn active" data-panel="meu-negocio" onclick="openPanel('meu-negocio')">
+        <span class="menu-num">01</span>
+        <span class="menu-name">MEU NEGÓCIO</span>
+        <span class="menu-desc">Gráfico por etapa (2, 3 e 4)</span>
+      </button>
+
+      <a class="menu-btn" href="https://ga-rimpo.vercel.app" target="_blank" rel="noopener noreferrer">
+        <span class="menu-num">02</span>
+        <span class="menu-name">GArimpo</span>
+        <span class="menu-desc">Abrir ferramenta externa ↗</span>
+      </a>
+
+      <button type="button" class="menu-btn" data-panel="convite" onclick="openPanel('convite')">
+        <span class="menu-num">03</span>
+        <span class="menu-name">CONVITE DIGITAL</span>
+        <span class="menu-desc">Vídeo convite-digital.mp4</span>
+      </button>
+
+      <a class="menu-btn" href="https://heyzine.com/flip-book/87cc218c8c.html" target="_blank" rel="noopener noreferrer">
+        <span class="menu-num">04</span>
+        <span class="menu-name">CATÁLOGO DIGITAL</span>
+        <span class="menu-desc">Revista Heyzine ↗</span>
+      </a>
+
+      <a class="menu-btn" href="./apn-ozonteck.pdf" target="_blank" rel="noopener noreferrer">
+        <span class="menu-num">05</span>
+        <span class="menu-name">APRESENTAÇÃO DE NEGÓCIO</span>
+        <span class="menu-desc">Abrir apn-ozonteck.pdf ↗</span>
+      </a>
+    </nav>
+
+    <section id="panel-meu-negocio" class="panel active">
+      <h2 class="panel-title">1. MEU NEGÓCIO</h2>
+      <p class="panel-lead">Premissas por gestor e evolução por etapa nas duplicações 2, 3 e 4.</p>
+
+      <div class="prem-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Premissa</th>
+              <th>2 Gestores</th>
+              <th>3 Gestores</th>
+              <th>4 Gestores</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>consumo pessoal</td>
+              <td>R$ 300,00</td>
+              <td>R$ 250,00</td>
+              <td>R$ 250,00</td>
+            </tr>
+            <tr>
+              <td>venda/sem</td>
+              <td>R$ 175,00</td>
+              <td>R$ 187,50</td>
+              <td>R$ 187,50</td>
+            </tr>
+            <tr>
+              <td>total movim mês</td>
+              <td>R$ 1.000,00</td>
+              <td>R$ 1.000,00</td>
+              <td>R$ 1.000,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--g2)"></span> 2 Gestores</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--g3)"></span> 3 Gestores</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--g4)"></span> 4 Gestores</span>
+      </div>
+
+      <div id="graficoEtapas"></div>
+
+      <div class="rodape-nota">
+        uma etapa corresponde a duplicação mensal concluída de toda a comunidade
+      </div>
+    </section>
+
+    <section id="panel-convite" class="panel">
+      <h2 class="panel-title">3. CONVITE DIGITAL</h2>
+      <p class="panel-lead">Vídeo de convite para compartilhar com leads antes da página de captura.</p>
+      <video controls playsinline preload="metadata">
+        <source src="./convite-digital.mp4" type="video/mp4" />
+        Seu navegador não suporta reprodução de vídeo.
+      </video>
+      <a class="btn btn-primary" href="./convite-digital.mp4" download="convite-digital.mp4">
+        Baixar convite-digital.mp4
+      </a>
+    </section>
+
+    <section id="panel-cartao" class="panel">
+      <h2 class="panel-title">Cartão Digital do Gestor</h2>
+      <p class="panel-lead">
+        Selecione um gestor aprovado para exibir sua assinatura e o link direto para
+        <strong>seu-negocio-gcr.vercel.app</strong> com retorno pelo quiz ao WhatsApp do gestor.
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label for="selectGestor">Gestor Aprovado</label>
+          <select id="selectGestor" onchange="renderCartao()"></select>
+        </div>
+      </div>
+
+      <div id="cartaoResultado" class="card-preview"></div>
+    </section>
+
+    <section id="panel-master" class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <div>
+          <h2 class="panel-title" style="margin:0;">Tela Gestor Master</h2>
+          <p class="panel-lead" style="margin:0;">Aprovação, revogação e exclusão de gestores na tabela gestores_gcom.</p>
+        </div>
+        <button type="button" class="btn" onclick="sairMaster()">Bloquear / Sair</button>
+      </div>
+
+      <p id="masterStatus" class="status-msg"></p>
+
+      <form onsubmit="adicionarGestor(event)" class="form-grid">
+        <div>
+          <label for="novoNome">Nome / Assinatura do Gestor</label>
+          <input type="text" id="novoNome" required placeholder="Ex: Gilmar Aguiar" />
+        </div>
+        <div>
+          <label for="novoSlug">Código na URL (?gestor=)</label>
+          <input type="text" id="novoSlug" required placeholder="Ex: gilmar-aguiar" />
+        </div>
+        <div>
+          <label for="novoWhats">WhatsApp (DDD + número — dado sensível)</label>
+          <input type="text" id="novoWhats" required placeholder="Ex: 5522997771989" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Cadastrar e Aprovar</button>
+        </div>
+      </form>
+
+      <div id="listaGestoresMaster"></div>
+    </section>
+
+    <footer>
+      Gestão de Comunidade • Mobilização e Tecnologia
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+    const TABELA_GESTORES = "gestores_gcom";
+
+    const LANDING_URL = "https://seu-negocio-gcr.vercel.app";
+    const CHAVE_MASTER = "GCOM2026";
+
+    const ETAPAS_DADOS = [
+      { etapa: "1a. Etapa", g2: 400, g3: 600, g4: 800 },
+      { etapa: "2a. Etapa", g2: 1100, g3: 2000, g4: 2500 },
+      { etapa: "3a. Etapa", g2: 2300, g3: 7000, g4: 12500 },
+      { etapa: "4a. Etapa", g2: 7000, g3: 18000, g4: 45000 },
+      { etapa: "5a. Etapa", g2: 13000, g3: 30000, g4: 150000 }
+    ];
+
+    const MAX_VALOR = Math.max(...ETAPAS_DADOS.flatMap(d => [d.g2, d.g3, d.g4]));
+    let gestoresCache = [];
+
+    function supabaseConfigurado() {
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    }
+
+    async function sbRequest(path, options = {}) {
+      const url = `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/${path}`;
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=representation",
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `Erro HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    function formatBRL(v) {
+      return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function renderGrafico() {
+      const container = document.getElementById("graficoEtapas");
+      container.innerHTML = ETAPAS_DADOS.map(item => {
+        const w2 = Math.max(2, (item.g2 / MAX_VALOR) * 100);
+        const w3 = Math.max(2, (item.g3 / MAX_VALOR) * 100);
+        const w4 = Math.max(2, (item.g4 / MAX_VALOR) * 100);
+
+        return `
+          <div class="etapa-card">
+            <div class="etapa-label">${item.etapa}</div>
+            <div class="bar-row">
+              <span>2 Gestores</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${w2}%; background:var(--g2);"></div></div>
+              <span class="bar-val">${formatBRL(item.g2)}</span>
+            </div>
+            <div class="bar-row">
+              <span>3 Gestores</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${w3}%; background:var(--g3);"></div></div>
+              <span class="bar-val">${formatBRL(item.g3)}</span>
+            </div>
+            <div class="bar-row">
+              <span>4 Gestores</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${w4}%; background:var(--g4);"></div></div>
+              <span class="bar-val">${formatBRL(item.g4)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function carregarGestores() {
+      const statusEl = document.getElementById("masterStatus");
+      if (!supabaseConfigurado()) {
+        if (statusEl) {
+          statusEl.textContent = "Preencha SUPABASE_URL e SUPABASE_ANON_KEY no código para conectar à tabela gestores_gcom.";
+        }
+        gestoresCache = [];
+        atualizarSelectCartao();
+        renderMasterLista();
+        return;
+      }
+
+      try {
+        gestoresCache = await sbRequest(`${TABELA_GESTORES}?order=created_at.desc`);
+        if (statusEl) statusEl.textContent = `Conectado à tabela ${TABELA_GESTORES}.`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Falha ao conectar ao Supabase: ${err.message}`;
+        gestoresCache = [];
+      }
+
+      atualizarSelectCartao();
+      renderMasterLista();
+    }
+
+    function atualizarSelectCartao() {
+      const aprovados = gestoresCache.filter(g => g.aprovado);
+      const select = document.getElementById("selectGestor");
+      const box = document.getElementById("cartaoResultado");
+
+      if (!aprovados.length) {
+        select.innerHTML = `<option value="">Nenhum gestor aprovado no momento</option>`;
+        box.innerHTML = `<p style="color:var(--muted);">Nenhum gestor aprovado disponível para gerar o cartão.</p>`;
+        return;
+      }
+
+      select.innerHTML = aprovados.map(g =>
+        `<option value="${g.id}">${g.nome} (${g.slug})</option>`
+      ).join("");
+      renderCartao();
+    }
+
+    function renderCartao() {
+      const id = document.getElementById("selectGestor").value;
+      const g = gestoresCache.find(item => String(item.id) === String(id) && item.aprovado);
+      const box = document.getElementById("cartaoResultado");
+      if (!g) return;
+
+      const linkDestino = `${LANDING_URL}?gestor=${encodeURIComponent(g.slug)}&whats=${encodeURIComponent(g.whatsapp)}`;
+
+      box.innerHTML = `
+        <div style="font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;">Assinatura do Gestor</div>
+        <div style="font-size:20px; font-weight:800; margin:4px 0 8px;">${g.nome}</div>
+        <div style="font-size:13px; color:var(--muted);">Conduz o lead pelo vídeo e quiz direto para o WhatsApp do gestor:</div>
+        <div class="link-box">${linkDestino}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn btn-primary" href="${linkDestino}" target="_blank" rel="noopener noreferrer">
+            Abrir Landing Page com Assinatura ↗
+          </a>
+          <button type="button" class="btn" onclick="copiarLink('${linkDestino.replace(/'/g, "\\'")}')">
+            Copiar Link do Cartão
+          </button>
+        </div>
+      `;
+    }
+
+    function copiarLink(url) {
+      navigator.clipboard.writeText(url).then(() => alert("Link do Cartão Digital copiado!"));
+    }
+
+    function toggleMaster() {
+      const painel = document.getElementById("panel-master");
+      if (painel.classList.contains("active")) {
+        sairMaster();
+        return;
+      }
+      const senha = prompt("Digite a chave do Gestor Master:");
+      if (senha === CHAVE_MASTER) {
+        openPanel("master");
+        carregarGestores();
+      } else if (senha !== null) {
+        alert("Chave inválida.");
+      }
+    }
+
+    function sairMaster() {
+      document.getElementById("panel-master").classList.remove("active");
+      openPanel("meu-negocio");
+    }
+
+    async function adicionarGestor(e) {
+      e.preventDefault();
+      if (!supabaseConfigurado()) {
+        alert("Preencha SUPABASE_URL e SUPABASE_ANON_KEY no código primeiro.");
+        return;
+      }
+
+      const nome = document.getElementById("novoNome").value.trim();
+      const slug = document.getElementById("novoSlug").value.trim().toLowerCase().replace(/\s+/g, "-");
+      const whatsapp = document.getElementById("novoWhats").value.replace(/\D/g, "");
+
+      if (!nome || !slug || whatsapp.length < 10) {
+        alert("Preencha nome, código e WhatsApp válido (com DDI + DDD).");
+        return;
+      }
+
+      try {
+        await sbRequest(TABELA_GESTORES, {
+          method: "POST",
+          body: JSON.stringify([{ nome, slug, whatsapp, aprovado: true }])
+        });
+        e.target.reset();
+        await carregarGestores();
+      } catch (err) {
+        alert(`Erro ao cadastrar gestor: ${err.message}`);
+      }
+    }
+
+    async function alternarAprovacao(id, estadoAtual) {
+      try {
+        await sbRequest(`${TABELA_GESTORES}?id=eq.${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ aprovado: !estadoAtual })
+        });
+        await carregarGestores();
+      } catch (err) {
+        alert(`Erro ao atualizar status: ${err.message}`);
+      }
+    }
+
+    async function deletarGestor(id) {
+      if (!confirm("Deseja realmente deletar este gestor?")) return;
+      try {
+        await sbRequest(`${TABELA_GESTORES}?id=eq.${encodeURIComponent(id)}`, {
+          method: "DELETE"
+        });
+        await carregarGestores();
+      } catch (err) {
+        alert(`Erro ao deletar gestor: ${err.message}`);
+      }
+    }
+
+    function renderMasterLista() {
+      const el = document.getElementById("listaGestoresMaster");
+      if (!gestoresCache.length) {
+        el.innerHTML = `<p style="color:var(--muted);">Nenhum gestor cadastrado.</p>`;
+        return;
+      }
+
+      el.innerHTML = gestoresCache.map(g => `
+        <div class="gestor-item">
+          <div>
+            <strong>${g.nome}</strong> • <span style="color:var(--muted);">?gestor=${g.slug}</span> • <span>WhatsApp: ${g.whatsapp}</span>
+            <span class="badge ${g.aprovado ? "badge-ok" : "badge-wait"}" style="margin-left:6px;">
+              ${g.aprovado ? "Aprovado" : "Pendente"}
+            </span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-ok" onclick="alternarAprovacao('${g.id}', ${Boolean(g.aprovado)})">
+              ${g.aprovado ? "Revogar" : "Aprovar"}
+            </button>
+            <button type="button" class="btn btn-danger" onclick="deletarGestor('${g.id}')">
+              Deletar
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openPanel(name) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById(`panel-${name}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".menu-btn[data-panel]").forEach(b => {
+        b.classList.toggle("active", b.dataset.panel === name);
+      });
+    }
+
+    renderGrafico();
+    carregarGestores();
+  </script>
+</body>
+</html>
