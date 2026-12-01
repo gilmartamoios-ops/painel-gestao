@@ -82,6 +82,15 @@
       font-weight: 800;
       color: var(--text);
       user-select: none;
+      cursor: pointer;
+    }
+
+    #btnControleGestores {
+      display: none;
+    }
+
+    #btnControleGestores.visible {
+      display: inline-flex;
     }
 
     .btn {
@@ -365,15 +374,18 @@
   <div class="wrap">
     <div id="topReturn" class="top-return">
       <span id="topReturnLabel" style="font-weight:700; font-size:14px;">Visualizando módulo</span>
-      <button type="button" class="btn btn-primary" onclick="voltarPainel()">Voltar ao Painel de Gestão</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn" id="btnVoltarMaster" style="display:none;" onclick="openPanel('master')">Voltar ao Gestor Master</button>
+        <button type="button" class="btn btn-primary" onclick="voltarPainel()">Voltar ao Painel de Gestão</button>
+      </div>
     </div>
 
     <header class="hero">
       <img src="./banner-gcom.jpg" alt="Gestão de Comunidade" class="hero-banner" />
       <div class="hero-bar">
-        <span class="hero-label" onclick="cliqueDiscretoMaster()" title="Painel de Gestão">Painel de Gestão</span>
+        <span class="hero-label" onclick="cliqueDiscretoMaster()">Painel de Gestão</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="openPanel('cartao')">CONTROLE DE GESTORES</button>
+          <button type="button" id="btnControleGestores" class="btn btn-primary" onclick="openPanel('cartao')">CONTROLE DE GESTORES</button>
         </div>
       </div>
     </header>
@@ -450,7 +462,7 @@
       <p id="msgConvite" style="font-size:13px; color:var(--muted); margin-top:10px;"></p>
     </section>
 
-    <!-- CONTROLE DE GESTORES (CARTÃO / LINK DO GESTOR APROVADO -> LANDING PAGE -> QUIZ -> WHATSAPP) -->
+    <!-- CONTROLE DE GESTORES (DISPONÍVEL APÓS LIBERAR O GESTOR MASTER) -->
     <section id="panel-cartao" class="panel">
       <h2 class="panel-title" style="margin-bottom:14px;">CONTROLE DE GESTORES</h2>
       <div class="form-grid">
@@ -462,26 +474,26 @@
       <div id="cartaoResultado" class="card-preview"></div>
     </section>
 
-    <!-- TELA GESTOR MASTER (APROVAR / REVOGAR / DELETAR) -->
+    <!-- TELA GESTOR MASTER (CADASTRO / APROVAÇÃO / EXCLUSÃO NA TABELA gestores_gcom) -->
     <section id="panel-master" class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
         <h2 class="panel-title">Gestor Master</h2>
-        <button type="button" class="btn" onclick="voltarPainel()">Voltar ao Painel de Gestão</button>
+        <button type="button" class="btn" onclick="sairMaster()">Bloquear e Sair</button>
       </div>
 
       <p id="masterStatus" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></p>
 
       <form onsubmit="adicionarGestor(event)" class="form-grid">
         <div>
-          <label for="novoNome">Assinatura / Nome do Gestor</label>
+          <label for="novoNome">Assinatura / Nome do Gestor (coluna nome)</label>
           <input type="text" id="novoNome" required placeholder="Nome do gestor" />
         </div>
         <div>
-          <label for="novoSlug">Código (?gestor=)</label>
+          <label for="novoSlug">Código ?gestor= (coluna slug)</label>
           <input type="text" id="novoSlug" required placeholder="codigo-gestor" />
         </div>
         <div>
-          <label for="novoWhats">WhatsApp (DDI + DDD + número)</label>
+          <label for="novoWhats">WhatsApp DDI+DDD+Nº (coluna whatsapp)</label>
           <input type="text" id="novoWhats" required placeholder="5522999999999" />
         </div>
         <div style="display:flex; align-items:flex-end;">
@@ -489,7 +501,7 @@
         </div>
       </form>
 
-      <h3 class="sub-title">Lista de Gestores</h3>
+      <h3 class="sub-title">Lista de Gestores (gestores_gcom)</h3>
       <div id="listaGestoresMaster"></div>
     </section>
   </div>
@@ -503,7 +515,6 @@
     const CHAVE_MASTER = "GCOM2026";
     const REALIZADO_KEY = "gcom_realizado_v3";
 
-    // Tabela exata: total de gestores previstos e valor que faturam por etapa
     const PREVISAO_POR_DUP = {
       2: [
         { etapa: "1a. Etapa", gestoresPrev: 2, valor: 400 },
@@ -532,6 +543,7 @@
     let dupAtual = 2;
     let realizadoCache = [];
     let gestoresCache = [];
+    let masterDesbloqueado = false;
     let cliquesMaster = 0;
 
     function formatBRL(v) {
@@ -696,16 +708,29 @@
     function abrirExterno(nomeModulo, destino) {
       const topBar = document.getElementById("topReturn");
       document.getElementById("topReturnLabel").textContent = `Aberto: ${nomeModulo}`;
+      document.getElementById("btnVoltarMaster").style.display = "none";
       topBar.classList.add("show");
       window.open(destino, "_blank", "noopener,noreferrer");
     }
 
     function voltarPainel() {
       document.getElementById("topReturn").classList.remove("show");
+      document.getElementById("btnVoltarMaster").style.display = "none";
       openPanel("meu-negocio");
     }
 
+    function sairMaster() {
+      masterDesbloqueado = false;
+      document.getElementById("btnControleGestores").classList.remove("visible");
+      voltarPainel();
+    }
+
     function openPanel(name) {
+      if (name === "cartao" && !masterDesbloqueado) {
+        openPanel("meu-negocio");
+        return;
+      }
+
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       const target = document.getElementById(`panel-${name}`);
       if (target) target.classList.add("active");
@@ -715,13 +740,18 @@
       });
 
       const topBar = document.getElementById("topReturn");
+      const btnVoltarMaster = document.getElementById("btnVoltarMaster");
+
       if (name === "master") {
         document.getElementById("topReturnLabel").textContent = "Gestor Master";
+        btnVoltarMaster.style.display = "none";
         topBar.classList.add("show");
-      } else if (name === "cartao") {
+      } else if (name === "cartao" && masterDesbloqueado) {
         document.getElementById("topReturnLabel").textContent = "CONTROLE DE GESTORES";
+        btnVoltarMaster.style.display = "inline-flex";
         topBar.classList.add("show");
       } else {
+        btnVoltarMaster.style.display = "none";
         topBar.classList.remove("show");
       }
     }
@@ -752,7 +782,7 @@
     async function carregarGestores() {
       const statusEl = document.getElementById("masterStatus");
       if (!supabaseConfigurado()) {
-        if (statusEl) statusEl.textContent = "Configure SUPABASE_URL e SUPABASE_ANON_KEY no código.";
+        if (statusEl) statusEl.textContent = "Preencha SUPABASE_URL e SUPABASE_ANON_KEY no código para gravar na tabela gestores_gcom.";
         gestoresCache = [];
         atualizarSelectCartao();
         renderMasterLista();
@@ -760,9 +790,9 @@
       }
       try {
         gestoresCache = await sbRequest(`${TABELA_GESTORES}?order=created_at.desc`);
-        if (statusEl) statusEl.textContent = "Sincronizado com gestores_gcom.";
+        if (statusEl) statusEl.textContent = "Conectado à tabela gestores_gcom.";
       } catch (err) {
-        if (statusEl) statusEl.textContent = `Erro: ${err.message}`;
+        if (statusEl) statusEl.textContent = `Erro ao acessar gestores_gcom: ${err.message}`;
         gestoresCache = [];
       }
       atualizarSelectCartao();
@@ -822,6 +852,8 @@
     function abrirMasterComChave() {
       const senha = prompt("Chave do Gestor Master:");
       if (senha === CHAVE_MASTER) {
+        masterDesbloqueado = true;
+        document.getElementById("btnControleGestores").classList.add("visible");
         openPanel("master");
         carregarGestores();
       } else if (senha !== null) {
@@ -829,7 +861,6 @@
       }
     }
 
-    // Atalho discreto: 5 cliques em "Painel de Gestão" ou Ctrl+Alt+M / Cmd+Alt+M
     function cliqueDiscretoMaster() {
       cliquesMaster += 1;
       clearTimeout(cliqueDiscretoMaster._t);
@@ -850,13 +881,16 @@
     async function adicionarGestor(e) {
       e.preventDefault();
       if (!supabaseConfigurado()) {
-        alert("Preencha SUPABASE_URL e SUPABASE_ANON_KEY.");
+        alert("Preencha SUPABASE_URL e SUPABASE_ANON_KEY no código antes de cadastrar.");
         return;
       }
       const nome = document.getElementById("novoNome").value.trim();
       const slug = document.getElementById("novoSlug").value.trim().toLowerCase().replace(/\s+/g, "-");
       const whatsapp = document.getElementById("novoWhats").value.replace(/\D/g, "");
-      if (!nome || !slug || whatsapp.length < 10) return;
+      if (!nome || !slug || whatsapp.length < 10) {
+        alert("Preencha nome, slug e WhatsApp com DDI + DDD + número.");
+        return;
+      }
 
       try {
         await sbRequest(TABELA_GESTORES, {
@@ -865,8 +899,9 @@
         });
         e.target.reset();
         await carregarGestores();
+        alert("Gestor cadastrado e aprovado na tabela gestores_gcom.");
       } catch (err) {
-        alert(`Erro: ${err.message}`);
+        alert(`Erro ao salvar no Supabase: ${err.message}`);
       }
     }
 
@@ -878,19 +913,19 @@
         });
         await carregarGestores();
       } catch (err) {
-        alert(`Erro: ${err.message}`);
+        alert(`Erro ao atualizar: ${err.message}`);
       }
     }
 
     async function deletarGestor(id) {
-      if (!confirm("Deletar este gestor?")) return;
+      if (!confirm("Deletar este gestor da tabela gestores_gcom?")) return;
       try {
         await sbRequest(`${TABELA_GESTORES}?id=eq.${encodeURIComponent(id)}`, {
           method: "DELETE"
         });
         await carregarGestores();
       } catch (err) {
-        alert(`Erro: ${err.message}`);
+        alert(`Erro ao deletar: ${err.message}`);
       }
     }
 
