@@ -81,6 +81,7 @@
       font-size: 16px;
       font-weight: 800;
       color: var(--text);
+      user-select: none;
     }
 
     .btn {
@@ -214,9 +215,10 @@
     .comp-figures {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       font-size: 13px;
       font-variant-numeric: tabular-nums;
+      align-items: center;
     }
 
     .fig-prev { color: var(--prev-bar); font-weight: 700; }
@@ -369,10 +371,9 @@
     <header class="hero">
       <img src="./banner-gcom.jpg" alt="Gestão de Comunidade" class="hero-banner" />
       <div class="hero-bar">
-        <span class="hero-label">Painel de Gestão</span>
+        <span class="hero-label" onclick="cliqueDiscretoMaster()" title="Painel de Gestão">Painel de Gestão</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn" onclick="openPanel('cartao')">Cartão Digital</button>
-          <button type="button" class="btn btn-primary" onclick="toggleMaster()">Gestor Master</button>
+          <button type="button" class="btn btn-primary" onclick="openPanel('cartao')">CONTROLE DE GESTORES</button>
         </div>
       </div>
     </header>
@@ -449,9 +450,9 @@
       <p id="msgConvite" style="font-size:13px; color:var(--muted); margin-top:10px;"></p>
     </section>
 
-    <!-- CARTÃO DIGITAL (ASSINATURA DO GESTOR APROVADO -> LANDING PAGE -> QUIZ -> WHATSAPP) -->
+    <!-- CONTROLE DE GESTORES (CARTÃO / LINK DO GESTOR APROVADO -> LANDING PAGE -> QUIZ -> WHATSAPP) -->
     <section id="panel-cartao" class="panel">
-      <h2 class="panel-title" style="margin-bottom:14px;">Cartão Digital do Gestor</h2>
+      <h2 class="panel-title" style="margin-bottom:14px;">CONTROLE DE GESTORES</h2>
       <div class="form-grid">
         <div>
           <label for="selectGestor">Gestor Autorizado</label>
@@ -464,7 +465,7 @@
     <!-- TELA GESTOR MASTER (APROVAR / REVOGAR / DELETAR) -->
     <section id="panel-master" class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <h2 class="panel-title">Gestor Master — Controle de Gestores</h2>
+        <h2 class="panel-title">Gestor Master</h2>
         <button type="button" class="btn" onclick="voltarPainel()">Voltar ao Painel de Gestão</button>
       </div>
 
@@ -500,29 +501,30 @@
 
     const LANDING_URL = "https://seu-negocio-gcr.vercel.app";
     const CHAVE_MASTER = "GCOM2026";
-    const REALIZADO_KEY = "gcom_realizado_v2";
+    const REALIZADO_KEY = "gcom_realizado_v3";
 
+    // Tabela exata: total de gestores previstos e valor que faturam por etapa
     const PREVISAO_POR_DUP = {
       2: [
-        { etapa: "1a. Etapa", valor: 400 },
-        { etapa: "2a. Etapa", valor: 1100 },
-        { etapa: "3a. Etapa", valor: 2300 },
-        { etapa: "4a. Etapa", valor: 7000 },
-        { etapa: "5a. Etapa", valor: 13000 }
+        { etapa: "1a. Etapa", gestoresPrev: 2, valor: 400 },
+        { etapa: "2a. Etapa", gestoresPrev: 8, valor: 1100 },
+        { etapa: "3a. Etapa", gestoresPrev: 22, valor: 2300 },
+        { etapa: "4a. Etapa", gestoresPrev: 52, valor: 7000 },
+        { etapa: "5a. Etapa", gestoresPrev: 114, valor: 13000 }
       ],
       3: [
-        { etapa: "1a. Etapa", valor: 600 },
-        { etapa: "2a. Etapa", valor: 2000 },
-        { etapa: "3a. Etapa", valor: 7000 },
-        { etapa: "4a. Etapa", valor: 18000 },
-        { etapa: "5a. Etapa", valor: 30000 }
+        { etapa: "1a. Etapa", gestoresPrev: 3, valor: 600 },
+        { etapa: "2a. Etapa", gestoresPrev: 15, valor: 2000 },
+        { etapa: "3a. Etapa", gestoresPrev: 54, valor: 7000 },
+        { etapa: "4a. Etapa", gestoresPrev: 174, valor: 18000 },
+        { etapa: "5a. Etapa", gestoresPrev: 537, valor: 30000 }
       ],
       4: [
-        { etapa: "1a. Etapa", valor: 800 },
-        { etapa: "2a. Etapa", valor: 2500 },
-        { etapa: "3a. Etapa", valor: 12500 },
-        { etapa: "4a. Etapa", valor: 45000 },
-        { etapa: "5a. Etapa", valor: 150000 }
+        { etapa: "1a. Etapa", gestoresPrev: 4, valor: 800 },
+        { etapa: "2a. Etapa", gestoresPrev: 24, valor: 2500 },
+        { etapa: "3a. Etapa", gestoresPrev: 108, valor: 12500 },
+        { etapa: "4a. Etapa", gestoresPrev: 448, valor: 45000 },
+        { etapa: "5a. Etapa", gestoresPrev: 1812, valor: 150000 }
       ]
     };
 
@@ -530,6 +532,7 @@
     let dupAtual = 2;
     let realizadoCache = [];
     let gestoresCache = [];
+    let cliquesMaster = 0;
 
     function formatBRL(v) {
       return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -576,6 +579,7 @@
       container.innerHTML = previstos.map((prevItem, idx) => {
         const realItem = realizadoCache[idx] || { qtd: "", valor: "" };
         const realNum = Number(realItem.valor) || 0;
+        const qtdReal = Number(realItem.qtd) || 0;
         const pct = prevItem.valor > 0 ? Math.round((realNum / prevItem.valor) * 100) : 0;
 
         const prevWidth = Math.max(3, (prevItem.valor / maxEscala) * 100);
@@ -587,9 +591,9 @@
             <div class="comp-top">
               <span class="comp-stage">${prevItem.etapa}</span>
               <div class="comp-figures">
-                <span class="fig-prev">Previsto: ${formatBRL(prevItem.valor)}</span>
-                <span class="fig-real">Realizado: ${formatBRL(realNum)}</span>
-                <span class="fig-pct">${pct}% da etapa</span>
+                <span class="fig-prev">Previsto: ${prevItem.gestoresPrev} gestores • ${formatBRL(prevItem.valor)}</span>
+                <span class="fig-real">Realizado: ${qtdReal} gestores • ${formatBRL(realNum)}</span>
+                <span class="fig-pct">${pct}%</span>
               </div>
             </div>
 
@@ -610,7 +614,7 @@
 
             <div class="comp-inputs">
               <div>
-                <label for="qtd-${idx}">Gestores cadastrados na etapa</label>
+                <label for="qtd-${idx}">Gestores cadastrados (Previsto: ${prevItem.gestoresPrev})</label>
                 <input
                   type="number"
                   min="0"
@@ -622,7 +626,7 @@
                 />
               </div>
               <div>
-                <label for="val-${idx}">Valor total faturado (R$)</label>
+                <label for="val-${idx}">Valor faturado R$ (Previsto: ${formatBRL(prevItem.valor)})</label>
                 <input
                   type="number"
                   min="0"
@@ -715,7 +719,7 @@
         document.getElementById("topReturnLabel").textContent = "Gestor Master";
         topBar.classList.add("show");
       } else if (name === "cartao") {
-        document.getElementById("topReturnLabel").textContent = "Cartão Digital do Gestor";
+        document.getElementById("topReturnLabel").textContent = "CONTROLE DE GESTORES";
         topBar.classList.add("show");
       } else {
         topBar.classList.remove("show");
@@ -815,12 +819,7 @@
       navigator.clipboard.writeText(txt).then(() => alert("Link copiado."));
     }
 
-    function toggleMaster() {
-      const painel = document.getElementById("panel-master");
-      if (painel.classList.contains("active")) {
-        voltarPainel();
-        return;
-      }
+    function abrirMasterComChave() {
       const senha = prompt("Chave do Gestor Master:");
       if (senha === CHAVE_MASTER) {
         openPanel("master");
@@ -829,6 +828,24 @@
         alert("Chave inválida.");
       }
     }
+
+    // Atalho discreto: 5 cliques em "Painel de Gestão" ou Ctrl+Alt+M / Cmd+Alt+M
+    function cliqueDiscretoMaster() {
+      cliquesMaster += 1;
+      clearTimeout(cliqueDiscretoMaster._t);
+      cliqueDiscretoMaster._t = setTimeout(() => { cliquesMaster = 0; }, 1500);
+      if (cliquesMaster >= 5) {
+        cliquesMaster = 0;
+        abrirMasterComChave();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        abrirMasterComChave();
+      }
+    });
 
     async function adicionarGestor(e) {
       e.preventDefault();
