@@ -157,7 +157,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .panel-title {
@@ -166,51 +166,22 @@
       margin: 0;
     }
 
+    .base-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
     .sub-title {
       font-size: 16px;
       font-weight: 800;
       margin: 20px 0 10px;
-    }
-
-    .dup-selector {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
-
-    @media (min-width: 640px) {
-      .dup-selector {
-        width: auto;
-        display: flex;
-        flex-wrap: nowrap;
-      }
-    }
-
-    .dup-btn {
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    @media (min-width: 640px) {
-      .dup-btn {
-        padding: 9px 16px;
-        font-size: 14px;
-      }
-    }
-
-    .dup-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
     }
 
     .comp-list {
@@ -467,11 +438,7 @@
     <section id="panel-meu-negocio" class="panel active">
       <div class="panel-header">
         <h2 class="panel-title">1. MEU NEGÓCIO</h2>
-        <div class="dup-selector" role="group" aria-label="Escolha a duplicação">
-          <button type="button" class="dup-btn active" data-dup="2" onclick="selecionarDup(2)">2 Gestores</button>
-          <button type="button" class="dup-btn" data-dup="3" onclick="selecionarDup(3)">3 Gestores</button>
-          <button type="button" class="dup-btn" data-dup="4" onclick="selecionarDup(4)">4 Gestores</button>
-        </div>
+        <span class="base-pill">Meta Mínima: Duplicação de 2 Gestores • 1.000 pts / comunidade</span>
       </div>
 
       <div id="comparativoEtapas" class="comp-list"></div>
@@ -482,7 +449,7 @@
       </div>
 
       <div class="rodape-nota">
-        uma etapa corresponde a duplicação mensal concluída de toda a comunidade
+        meta mínima de duplicação por 2 gestores (ultrapassar amplia o resultado; o tempo de cada etapa é definido pelo próprio gestor)
       </div>
     </section>
 
@@ -558,41 +525,24 @@
 
     const LANDING_URL = "https://seu-negocio-gcr.vercel.app";
     const CHAVE_MASTER = "GCOM2026";
-    const REALIZADO_KEY = "gcom_realizado_v3";
+    const REALIZADO_KEY = "gcom_realizado_comunidade_v1";
+    const PONTOS_POR_COMUNIDADE = 1000;
 
-    const PREVISAO_POR_DUP = {
-      2: [
-        { etapa: "1a. Etapa", gestoresPrev: 2, valor: 400 },
-        { etapa: "2a. Etapa", gestoresPrev: 8, valor: 1100 },
-        { etapa: "3a. Etapa", gestoresPrev: 22, valor: 2300 },
-        { etapa: "4a. Etapa", gestoresPrev: 52, valor: 7000 },
-        { etapa: "5a. Etapa", gestoresPrev: 114, valor: 13000 }
-      ],
-      3: [
-        { etapa: "1a. Etapa", gestoresPrev: 3, valor: 600 },
-        { etapa: "2a. Etapa", gestoresPrev: 15, valor: 2000 },
-        { etapa: "3a. Etapa", gestoresPrev: 54, valor: 7000 },
-        { etapa: "4a. Etapa", gestoresPrev: 174, valor: 18000 },
-        { etapa: "5a. Etapa", gestoresPrev: 537, valor: 30000 }
-      ],
-      4: [
-        { etapa: "1a. Etapa", gestoresPrev: 4, valor: 800 },
-        { etapa: "2a. Etapa", gestoresPrev: 24, valor: 2500 },
-        { etapa: "3a. Etapa", gestoresPrev: 108, valor: 12500 },
-        { etapa: "4a. Etapa", gestoresPrev: 448, valor: 45000 },
-        { etapa: "5a. Etapa", gestoresPrev: 1812, valor: 150000 }
-      ]
-    };
+    const ETAPAS_BASE_2 = [
+      { etapa: "1a. Etapa", gestoresPrev: 2 },
+      { etapa: "2a. Etapa", gestoresPrev: 8 },
+      { etapa: "3a. Etapa", gestoresPrev: 22 },
+      { etapa: "4a. Etapa", gestoresPrev: 52 },
+      { etapa: "5a. Etapa", gestoresPrev: 114 }
+    ];
 
-    const ETAPAS_NOMES = ["1a. Etapa", "2a. Etapa", "3a. Etapa", "4a. Etapa", "5a. Etapa"];
-    let dupAtual = 2;
     let realizadoCache = [];
     let gestoresCache = [];
     let masterDesbloqueado = false;
     let cliquesMaster = 0;
 
-    function formatBRL(v) {
-      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    function formatNum(n) {
+      return Number(n || 0).toLocaleString("pt-BR");
     }
 
     function formatDataBR(isoDate) {
@@ -614,58 +564,62 @@
     function carregarRealizado() {
       try {
         const saved = JSON.parse(localStorage.getItem(REALIZADO_KEY) || "null");
-        if (Array.isArray(saved) && saved.length === 5) return saved;
+        if (Array.isArray(saved) && saved.length === ETAPAS_BASE_2.length) return saved;
       } catch (e) {}
-      return ETAPAS_NOMES.map(etapa => ({ etapa, qtd: "", valor: "" }));
+      return ETAPAS_BASE_2.map(item => ({
+        etapa: item.etapa,
+        qtd: "",
+        pontos: "",
+        prazo: ""
+      }));
     }
 
     function capturarInputsRealizado() {
-      return ETAPAS_NOMES.map((etapa, idx) => {
+      return ETAPAS_BASE_2.map((item, idx) => {
         const qtdEl = document.getElementById(`qtd-${idx}`);
-        const valEl = document.getElementById(`val-${idx}`);
+        const ptsEl = document.getElementById(`pts-${idx}`);
+        const prazoEl = document.getElementById(`prazo-${idx}`);
         return {
-          etapa,
+          etapa: item.etapa,
           qtd: qtdEl ? qtdEl.value : (realizadoCache[idx]?.qtd ?? ""),
-          valor: valEl ? valEl.value : (realizadoCache[idx]?.valor ?? "")
+          pontos: ptsEl ? ptsEl.value : (realizadoCache[idx]?.pontos ?? ""),
+          prazo: prazoEl ? prazoEl.value : (realizadoCache[idx]?.prazo ?? "")
         };
       });
     }
 
-    function selecionarDup(n) {
-      realizadoCache = capturarInputsRealizado();
-      dupAtual = n;
-      document.querySelectorAll(".dup-btn").forEach(b => {
-        b.classList.toggle("active", Number(b.dataset.dup) === n);
-      });
-      renderComparativo();
-    }
-
     function renderComparativo() {
-      const previstos = PREVISAO_POR_DUP[dupAtual] || PREVISAO_POR_DUP[2];
-      const maxEscala = Math.max(
-        ...previstos.map(p => p.valor),
-        ...realizadoCache.map(r => Number(r.valor) || 0),
+      const maxPontosEscala = Math.max(
+        ...ETAPAS_BASE_2.map(p => p.gestoresPrev * PONTOS_POR_COMUNIDADE),
+        ...realizadoCache.map(r => {
+          const qtd = Number(r.qtd) || 0;
+          const ptsDigitados = r.pontos !== "" && r.pontos !== null && r.pontos !== undefined ? Number(r.pontos) : null;
+          return ptsDigitados !== null ? ptsDigitados : qtd * PONTOS_POR_COMUNIDADE;
+        }),
         1
       );
 
       const container = document.getElementById("comparativoEtapas");
-      container.innerHTML = previstos.map((prevItem, idx) => {
-        const realItem = realizadoCache[idx] || { qtd: "", valor: "" };
-        const realNum = Number(realItem.valor) || 0;
+      container.innerHTML = ETAPAS_BASE_2.map((prevItem, idx) => {
+        const realItem = realizadoCache[idx] || { qtd: "", pontos: "", prazo: "" };
+        const prevPontos = prevItem.gestoresPrev * PONTOS_POR_COMUNIDADE;
         const qtdReal = Number(realItem.qtd) || 0;
-        const pct = prevItem.valor > 0 ? Math.round((realNum / prevItem.valor) * 100) : 0;
+        const temPontosManuais = realItem.pontos !== "" && realItem.pontos !== null && realItem.pontos !== undefined;
+        const pontosReal = temPontosManuais ? (Number(realItem.pontos) || 0) : (qtdReal * PONTOS_POR_COMUNIDADE);
+        const pct = prevPontos > 0 ? Math.round((pontosReal / prevPontos) * 100) : 0;
 
-        const prevWidth = Math.max(3, (prevItem.valor / maxEscala) * 100);
-        const realWidth = realNum > 0 ? Math.max(3, Math.min(100, (realNum / maxEscala) * 100)) : 0;
-        const atingiuMeta = realNum >= prevItem.valor && realNum > 0;
+        const prevWidth = Math.max(3, (prevPontos / maxPontosEscala) * 100);
+        const realWidth = pontosReal > 0 ? Math.max(3, Math.min(100, (pontosReal / maxPontosEscala) * 100)) : 0;
+        const atingiuOuSuperou = pontosReal >= prevPontos && pontosReal > 0;
+        const prazoTexto = (realItem.prazo || "").trim();
 
         return `
           <div class="comp-card">
             <div class="comp-top">
-              <span class="comp-stage">${prevItem.etapa}</span>
+              <span class="comp-stage">${prevItem.etapa}${prazoTexto ? ` • Prazo: ${prazoTexto}` : ""}</span>
               <div class="comp-figures">
-                <span class="fig-prev">Previsto: ${prevItem.gestoresPrev} gestores • ${formatBRL(prevItem.valor)}</span>
-                <span class="fig-real">Realizado: ${qtdReal} gestores • ${formatBRL(realNum)}</span>
+                <span class="fig-prev">Previsto: ${prevItem.gestoresPrev} gestores • ${formatNum(prevPontos)} pts</span>
+                <span class="fig-real">Realizado: ${formatNum(qtdReal)} gestores • ${formatNum(pontosReal)} pts</span>
                 <span class="fig-pct">${pct}%</span>
               </div>
             </div>
@@ -680,14 +634,14 @@
               <div class="bar-line">
                 <span>Realizado</span>
                 <div class="bar-track">
-                  <div class="bar-fill-real ${atingiuMeta ? "bar-fill-over" : ""}" style="width:${realWidth}%;"></div>
+                  <div class="bar-fill-real ${atingiuOuSuperou ? "bar-fill-over" : ""}" style="width:${realWidth}%;"></div>
                 </div>
               </div>
             </div>
 
             <div class="comp-inputs">
               <div>
-                <label for="qtd-${idx}">Gestores cadastrados (Previsto: ${prevItem.gestoresPrev})</label>
+                <label for="qtd-${idx}">Gestores na etapa (Mínimo: ${prevItem.gestoresPrev})</label>
                 <input
                   type="number"
                   min="0"
@@ -699,14 +653,24 @@
                 />
               </div>
               <div>
-                <label for="val-${idx}">Valor faturado R$ (Previsto: ${formatBRL(prevItem.valor)})</label>
+                <label for="pts-${idx}">Pontos da comunidade (Previsto: ${formatNum(prevPontos)} pts)</label>
                 <input
                   type="number"
                   min="0"
-                  step="0.01"
-                  id="val-${idx}"
-                  value="${realItem.valor}"
-                  placeholder="0,00"
+                  step="1"
+                  id="pts-${idx}"
+                  value="${realItem.pontos}"
+                  placeholder="${formatNum(qtdReal * PONTOS_POR_COMUNIDADE)}"
+                  oninput="atualizarComparativoAoDigitar()"
+                />
+              </div>
+              <div>
+                <label for="prazo-${idx}">Tempo da etapa (definido pelo gestor)</label>
+                <input
+                  type="text"
+                  id="prazo-${idx}"
+                  value="${prazoTexto.replace(/"/g, "&quot;")}"
+                  placeholder="Ex: 30 dias, 2 meses, livre"
                   oninput="atualizarComparativoAoDigitar()"
                 />
               </div>
@@ -717,16 +681,17 @@
     }
 
     function atualizarComparativoAoDigitar() {
-      const activeId = document.activeElement?.id;
-      const selStart = document.activeElement?.selectionStart;
+      const activeEl = document.activeElement;
+      const activeId = activeEl?.id;
+      const selStart = typeof activeEl?.selectionStart === "number" ? activeEl.selectionStart : null;
       realizadoCache = capturarInputsRealizado();
       renderComparativo();
       if (activeId) {
         const el = document.getElementById(activeId);
         if (el) {
           el.focus();
-          if (typeof selStart === "number" && el.type === "text") {
-            el.setSelectionRange(selStart, selStart);
+          if (selStart !== null && (el.type === "text" || el.type === "search" || el.type === "url")) {
+            try { el.setSelectionRange(selStart, selStart); } catch (e) {}
           }
         }
       }
