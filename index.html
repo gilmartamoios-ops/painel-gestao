@@ -191,17 +191,48 @@
     }
 
     .comp-card {
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
+      border-left-width: 5px;
       border-radius: 11px;
       padding: 14px 16px;
       background: var(--surface);
+    }
+
+    .comp-card.stage-1 {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      border-left-color: #0284c7;
+    }
+
+    .comp-card.stage-2 {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      border-left-color: #16a34a;
+    }
+
+    .comp-card.stage-3 {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left-color: #d97706;
+    }
+
+    .comp-card.stage-4 {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      border-left-color: #7c3aed;
+    }
+
+    .comp-card.stage-5 {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      border-left-color: #059669;
     }
 
     .comp-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -214,7 +245,7 @@
     .comp-figures {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       font-size: 13px;
       font-variant-numeric: tabular-nums;
       align-items: center;
@@ -222,8 +253,17 @@
 
     .fig-prev { color: var(--prev-bar); font-weight: 700; }
     .fig-real { color: var(--real-bar); font-weight: 800; }
+    .fig-bonus {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: var(--text);
+    }
     .fig-pct {
-      background: var(--surface-2);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.12);
       padding: 2px 8px;
       border-radius: 999px;
       font-weight: 800;
@@ -250,7 +290,7 @@
     .bar-track {
       width: 100%;
       height: 12px;
-      background: #e2e8f0;
+      background: rgba(148, 163, 184, 0.25);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -278,7 +318,7 @@
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
       padding-top: 10px;
-      border-top: 1px dashed var(--border);
+      border-top: 1px dashed rgba(100, 116, 139, 0.35);
     }
 
     label {
@@ -529,11 +569,11 @@
     const PONTOS_POR_COMUNIDADE = 1000;
 
     const ETAPAS_BASE_2 = [
-      { etapa: "1a. Etapa", gestoresPrev: 2 },
-      { etapa: "2a. Etapa", gestoresPrev: 8 },
-      { etapa: "3a. Etapa", gestoresPrev: 22 },
-      { etapa: "4a. Etapa", gestoresPrev: 52 },
-      { etapa: "5a. Etapa", gestoresPrev: 114 }
+      { etapa: "1a. Etapa", gestoresPrev: 2, bonusPrev: 400 },
+      { etapa: "2a. Etapa", gestoresPrev: 8, bonusPrev: 1100 },
+      { etapa: "3a. Etapa", gestoresPrev: 22, bonusPrev: 2300 },
+      { etapa: "4a. Etapa", gestoresPrev: 52, bonusPrev: 7000 },
+      { etapa: "5a. Etapa", gestoresPrev: 114, bonusPrev: 13000 }
     ];
 
     let realizadoCache = [];
@@ -543,6 +583,10 @@
 
     function formatNum(n) {
       return Number(n || 0).toLocaleString("pt-BR");
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
     function formatDataBR(isoDate) {
@@ -614,12 +658,13 @@
         const prazoTexto = (realItem.prazo || "").trim();
 
         return `
-          <div class="comp-card">
+          <div class="comp-card stage-${idx + 1}">
             <div class="comp-top">
               <span class="comp-stage">${prevItem.etapa}${prazoTexto ? ` • Prazo: ${prazoTexto}` : ""}</span>
               <div class="comp-figures">
                 <span class="fig-prev">Previsto: ${prevItem.gestoresPrev} gestores • ${formatNum(prevPontos)} pts</span>
                 <span class="fig-real">Realizado: ${formatNum(qtdReal)} gestores • ${formatNum(pontosReal)} pts</span>
+                <span class="fig-bonus">Total em Bônus: ${formatBRL(prevItem.bonusPrev)}</span>
                 <span class="fig-pct">${pct}%</span>
               </div>
             </div>
